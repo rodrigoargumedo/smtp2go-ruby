@@ -10,7 +10,13 @@ module Smtp2go
 
   class Smtp2goParameterException < Smtp2goBaseException
     def message
-      'send call requires either text or html arguments'
+      'send call requires either text or html arguments (unless template_id is passed)'
+    end
+  end
+
+  class Smtp2goRegionException < Smtp2goBaseException
+    def message
+      "region must be one of: #{REGION_API_ROOTS.keys.join(', ')}"
     end
   end
 end
