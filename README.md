@@ -55,7 +55,7 @@ Here is a REPL session showing a successful send and probing of the response obj
      :subject=>'Test Message',
      :text=>'Test message',
      :html=>'<html><body><h1>Test HTML message</h1></body></html>'}</html>'}
-    [4] pry(main)> response = client.send payload
+    [4] pry(main)> response = client.send_email(**payload)
     => #<Smtp2go::Smtp2goResponse:0x007fb6ee268840
      @rate_limit=
       #<Smtp2go::RateLimit:0x007fb6ee268818
