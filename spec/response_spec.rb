@@ -88,3 +88,36 @@ describe Smtp2go::RateLimit do
     )
   end
 end
+
+describe Smtp2go::Smtp2goResponse, 'success? and data accessors' do
+  def response_for(body, code: 200)
+    stub_request(:post, Smtp2go::SEND_ENDPOINT).to_return(
+      status: code, body: JSON.dump(body), headers: { 'Content-Type' => 'application/json' }
+    )
+    Smtp2go::Smtp2goResponse.new HTTParty.post(Smtp2go::SEND_ENDPOINT)
+  end
+
+  it 'is false when succeeded is 0 even with a 200 status' do
+    response = response_for({ 'data' => { 'succeeded' => 0, 'failed' => 1, 'failures' => ['bad'] } })
+    expect(response.success?).to be false
+    expect(response.failures).to eq ['bad']
+  end
+
+  it 'is false when some recipients failed' do
+    response = response_for({ 'data' => { 'succeeded' => 1, 'failed' => 1, 'failures' => ['x'] } })
+    expect(response.success?).to be false
+  end
+
+  it 'is true for a fastaccept response with only email_id' do
+    response = response_for({ 'data' => { 'email_id' => 'abc' } })
+    expect(response.success?).to be true
+    expect(response.email_id).to eq 'abc'
+  end
+
+  it 'exposes schedule_id and error_code' do
+    expect(response_for({ 'data' => { 'email_id' => 'a', 'schedule_id' => 's1' } }).schedule_id).to eq 's1'
+    failed = response_for({ 'data' => { 'error_code' => 'E_X', 'error' => 'nope' } }, code: 400)
+    expect(failed.error_code).to eq 'E_X'
+    expect(failed.success?).to be false
+  end
+end
