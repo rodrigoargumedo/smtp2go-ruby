@@ -30,13 +30,14 @@ Gem::Specification.new do |spec|
   spec.executables   = spec.files.grep(%r{^exe/}) { |f| File.basename(f) }
   spec.require_paths = ["lib"]
 
+  spec.required_ruby_version = '>= 3.1'
+
   spec.add_development_dependency 'bundler', '>= 2.2.33'
-  spec.add_development_dependency 'coveralls', '~> 0.8.19'
-  spec.add_development_dependency 'guard', '~> 2.13', '>= 2.13.0'
-  spec.add_development_dependency 'guard-rspec', '~> 4.6', '>= 4.6.4'
-  spec.add_development_dependency 'rake', '~> 12.0'
+  spec.add_development_dependency 'guard', '~> 2.13'
+  spec.add_development_dependency 'guard-rspec', '~> 4.7'
+  spec.add_development_dependency 'rake', '~> 13.0'
   spec.add_development_dependency 'rspec', '~> 3.0'
-  spec.add_development_dependency 'vcr', '~> 3.0', '>= 3.0.3'
-  spec.add_development_dependency 'webmock', '~> 2.3', '>= 2.3.2'
-  spec.add_runtime_dependency 'httparty', '~> 0.21.0'
+  spec.add_development_dependency 'vcr', '~> 6.0'
+  spec.add_development_dependency 'webmock', '~> 3.18'
+  spec.add_runtime_dependency 'httparty', '>= 0.22', '< 1.0'
 end

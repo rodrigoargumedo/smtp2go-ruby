@@ -14,14 +14,14 @@ describe Smtp2go::Smtp2goClient do
 
   it 'performs a successful send' do
     VCR.use_cassette('successful_send') do
-      response = @smtp2go_client.send(PAYLOAD)
+      response = @smtp2go_client.send_email(**PAYLOAD)
       expect(response.success?).to be true
     end
   end
 
   it 'performs a failed send' do
     VCR.use_cassette('failed_send') do
-      @smtp2go_client.send(PAYLOAD)
+      @smtp2go_client.send_email(**PAYLOAD)
     end
   end
 
@@ -38,7 +38,7 @@ describe Smtp2go::Smtp2goClient do
       any_args, hash_including(headers: Smtp2go::HEADERS)
     ).and_return get_response_object
     VCR.use_cassette('successful_send') do
-      @smtp2go_client.send(PAYLOAD)
+      @smtp2go_client.send_email(**PAYLOAD)
     end
   end
 
@@ -51,7 +51,7 @@ describe Smtp2go::Smtp2goClient do
       any_args, hash_including(headers: Smtp2go::HEADERS)
     ).and_return get_response_object
     VCR.use_cassette('successful_send') do
-      @smtp2go_client.send(PAYLOAD)
+      @smtp2go_client.send_email(**PAYLOAD)
     end
   end
 
@@ -60,7 +60,7 @@ describe Smtp2go::Smtp2goClient do
       payload = PAYLOAD.clone
       payload[:html] = nil
       payload[:text] = nil
-      expect { @smtp2go_client.send(payload) }.to raise_error(
+      expect { @smtp2go_client.send_email(**payload) }.to raise_error(
         Smtp2go::Smtp2goParameterException
       )
     end
@@ -71,7 +71,7 @@ describe Smtp2go::Smtp2goClient do
       payload = PAYLOAD.clone
       payload[:html] = nil
       expect(payload[:html]).to be_nil
-      response = @smtp2go_client.send(PAYLOAD)
+      response = @smtp2go_client.send_email(**payload)
       expect(response.success?).to be true
     end
   end
@@ -81,7 +81,7 @@ describe Smtp2go::Smtp2goClient do
       payload = PAYLOAD.clone
       payload[:text] = nil
       expect(payload[:text]).to be_nil
-      response = @smtp2go_client.send(PAYLOAD)
+      response = @smtp2go_client.send_email(**payload)
       expect(response.success?).to be true
     end
   end

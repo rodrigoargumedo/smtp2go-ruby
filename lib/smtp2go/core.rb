@@ -21,7 +21,7 @@ module Smtp2go
     # @param text [String] the email text content (optional if html is passed)
     # @param html [String] the email html content (optional if text is passed)
     # @return [Smtp2goResponse] response object
-    def send(sender:, recipients:, subject:, text: nil, html: nil)
+    def send_email(sender:, recipients:, subject:, text: nil, html: nil)
       raise Smtp2goParameterException unless [html, text].any?
       payload = {
         api_key: @api_key,
@@ -38,6 +38,10 @@ module Smtp2go
       )
       Smtp2goResponse.new response
     end
+
+    # Backwards-compatible alias. Prefer #send_email, since #send overrides
+    # Ruby's Object#send.
+    alias send send_email
   end
 
   # Wraps response object with smtp2go specific data
