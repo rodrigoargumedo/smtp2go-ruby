@@ -1,7 +1,3 @@
-# Before all other requirements:
-require 'coveralls'
-Coveralls.wear!
-
 $LOAD_PATH.unshift File.expand_path('../../lib', __FILE__)
 require 'smtp2go'
 require 'vcr'
@@ -39,13 +35,13 @@ end
 def get_successful_response
   smtp2go_client = get_client
   VCR.use_cassette('successful_send') do
-    smtp2go_client.send(PAYLOAD)
+    smtp2go_client.send_email(**PAYLOAD)
   end
 end
 
 def get_failed_response
   smtp2go_client = get_client
   VCR.use_cassette('failed_send') do
-    smtp2go_client.send(PAYLOAD)
+    smtp2go_client.send_email(**PAYLOAD)
   end
 end
