@@ -8,7 +8,7 @@
 
 # smtp2go
 
-Library for interfacing with the [smtp2go API](https://apidoc.smtp2go.com/documentation/#/README)
+Library for interfacing with the [smtp2go API](https://developers.smtp2go.com/docs/send-an-email)
 
 We also have a [Ruby on Rails Library ](https://github.com/smtp2go-oss/smtp2go-rails)
 
@@ -34,52 +34,58 @@ Sign up for a free account [here](https://www.smtp2go.com/pricing) and get an AP
 
     $ export SMTP2GO_API_KEY="<your_API_key>"
 
-Here is a REPL session showing a successful send and probing of the response object:
+The API key is sent in the `X-Smtp2go-Api-Key` header.
 
-    [1] pry(main)> require 'smtp2go'
-    => true
-    [2] pry(main)> client = Smtp2go::Smtp2goClient.new
-    => #<Smtp2go::Smtp2goClient:0x007fb6ee17b108
-     @api_key="<redacted>",
-     @headers=
-      {"Content-Type"=>"application/json",
-       "X-Smtp2go-Api"=>"smtp2go-ruby",
-    [3] pry(main)> payload = {
-    [3] pry(main)*>   sender: 'dave@example.com',
-    [3] pry(main)*>   recipients: ['matt@example.com'],
-    [3] pry(main)*>   subject: 'Test Message',
-    [3] pry(main)*>   text: 'Test message',
-    [3] pry(main)*>   html: '<html><body><h1>Test HTML message</h1></body></html>'}</html>'}
-    => {:sender=>'dave@example.com',
-     :recipients=>['matt@example.com'],
-     :subject=>'Test Message',
-     :text=>'Test message',
-     :html=>'<html><body><h1>Test HTML message</h1></body></html>'}</html>'}
-    [4] pry(main)> response = client.send payload
-    => #<Smtp2go::Smtp2goResponse:0x007fb6ee268840
-     @rate_limit=
-      #<Smtp2go::RateLimit:0x007fb6ee268818
-       @limit="250",
-       @remaining="250",
-       @reset="51">,
-     @response=
-      {"request_id"=>"<redacted>",
-       "data"=>{"failures"=>[], "succeeded"=>1, "failed"=>0}}>
-    [5] pry(main)> response.rate_limit
-    => #<Smtp2go::RateLimit:0x007fb6ee268818
-     @limit="250",
-     @remaining="250",
-     @reset="51">
-    [6] pry(main)> response.success?
-    => true
-    [7] pry(main)> response.errors
-    => nil
-    [8] pry(main)> response.json
-    => {"request_id"=>"<redacted>",
-     "data"=>{"failures"=>[], "succeeded"=>1, "failed"=>0}}
-    [9] pry(main)>
+```ruby
+require 'smtp2go'
 
-Full API documentation can be found [here](https://apidoc.smtp2go.com/documentation/#/README), with Ruby specific docs [here](http://www.rubydoc.info/gems/smtp2go/1.0.0) 
+client = Smtp2go::Smtp2goClient.new            # or Smtp2goClient.new(region: :eu) (:us, :eu, :au)
+
+response = client.send_email(
+  sender: 'dave@example.com',
+  recipients: ['matt@example.com'],
+  subject: 'Test Message',
+  text: 'Test message',
+  html: '<html><body><h1>Test HTML message</h1></body></html>'
+)
+
+response.success?    # => true only if succeeded > 0 and failed == 0
+response.email_id    # => "1qXyzA-..."
+response.failures    # => []
+response.errors      # => nil (error message on failure)
+response.error_code  # => nil (e.g. "E_ApiResponseCodes.INVALID_IN_PAYLOAD")
+response.request_id  # => "..."
+response.status_code # => 200
+response.rate_limit  # => #<Smtp2go::RateLimit @limit="250", @remaining="249", @reset="51">
+```
+
+### Optional parameters
+
+```ruby
+client.send_email(
+  sender: 'Dave <dave@example.com>',
+  recipients: ['matt@example.com'],
+  cc: ['cc@example.com'],
+  bcc: ['bcc@example.com'],
+  subject: 'Report',
+  html: '<p>See attached. <img src="cid:logo.png"/></p>',
+  custom_headers: { 'Reply-To' => 'support@example.com' },  # or [{ header: 'Reply-To', value: '...' }]
+  attachments: [{ filename: 'report.pdf', fileblob: Base64.strict_encode64(pdf), mimetype: 'application/pdf' }],
+  inlines: [{ filename: 'logo.png', url: 'https://example.com/logo.png' }],
+  schedule: '2025-09-10 13:15:00 +1200',  # response.schedule_id is returned
+  fastaccept: true                        # only email_id is returned
+)
+
+# Templates: text/html are not required when template_id is passed
+client.send_email(
+  sender: 'dave@example.com',
+  recipients: ['matt@example.com'],
+  template_id: '1234567',
+  template_data: { name: 'Matt' }
+)
+```
+
+Full API documentation can be found [here](https://developers.smtp2go.com/reference/send-standard-email), with Ruby specific docs [here](http://www.rubydoc.info/gems/smtp2go).
 
 
 ## Development
